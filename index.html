@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Management System | TG Linked</title>
+    <!-- Подключаем Tailwind для красоты -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* CSS Переменные для кастомизации */
+        :root {
+            --main-bg: #0f172a;
+            --card-bg: #1e293b;
+            --accent-color: #3b82f6;
+            --text-primary: #ffffff;
+            --border-thickness: 1px;
+            --container-width: 1200px;
+        }
+
+        body {
+            background-color: var(--main-bg);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .custom-card {
+            background-color: var(--card-bg);
+            border: var(--border-thickness) solid var(--accent-color);
+            border-radius: 1rem;
+        }
+
+        .max-w-custom {
+            max-width: var(--container-width);
+        }
+
+        .accent-text { color: var(--accent-color); }
+        .accent-bg { background-color: var(--accent-color); }
+        
+        input, select {
+            background: #334155;
+            border: 1px solid #475569;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            outline: none;
+        }
+        input:focus { border-color: var(--accent-color); }
+    </style>
+</head>
+<body class="p-4">
+
+    <div class="max-w-custom mx-auto">
+        <!-- HEADER -->
+        <header class="flex flex-wrap justify-between items-center mb-8 gap-4">
+            <div>
+                <h1 class="text-4xl font-black tracking-tighter accent-text">STAFF <span class="text-white">SYSTEM</span></h1>
+                <p id="userStatus" class="text-gray-500 text-sm">Вход не выполнен</p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="openTab('main')" class="bg-gray-700 px-4 py-2 rounded-lg hover:bg-gray-600">Таблица</button>
+                <button onclick="openTab('settings')" class="bg-gray-700 px-4 py-2 rounded-lg hover:bg-gray-600">Настройки</button>
+                <button id="founderBtn" onclick="openTab('founder')" class="hidden bg-red-900/50 px-4 py-2 rounded-lg border border-red-500 text-red-200">Founder Panel</button>
+            </div>
+        </header>
+
+        <!-- ОКНО ЛОГИНА (Симуляция) -->
+        <div id="loginSection" class="custom-card p-8 max-w-md mx-auto mb-10">
+            <h2 class="text-xl font-bold mb-4 text-center">Авторизация по Тегу</h2>
+            <input type="text" id="myTag" placeholder="@your_tag" class="w-full mb-4">
+            <button onclick="login()" class="w-full accent-bg py-2 rounded-lg font-bold">Войти</button>
+        </div>
+
+        <div id="mainContent" class="hidden">
+            <!-- ФОРМА ДОБАВЛЕНИЯ -->
+            <section class="custom-card p-6 mb-8 shadow-2xl">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1 uppercase font-bold">Ник сотрудника</label>
+                        <input type="text" id="nick" placeholder="NICKNAME" class="w-full">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1 uppercase font-bold">Срок (Дни)</label>
+                        <input type="number" id="days" value="0" class="w-full">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1 uppercase font-bold">Срок (Часы)</label>
+                        <input type="number" id="hours" value="0" class="w-full">
+                    </div>
+                    <button onclick="createEntry()" class="accent-bg h-[42px] font-bold rounded-lg hover:brightness-110 active:scale-95 transition">Принять</button>
+                </div>
+            </section>
+
+            <!-- ТАБЛИЦА -->
+            <div class="custom-card overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-black/20 text-xs uppercase text-gray-400">
+                        <tr>
+                            <th class="p-4">Кто принял</th>
+                            <th class="p-4">Работник</th>
+                            <th class="p-4">Срок</th>
+                            <th class="p-4">Дата принятия</th>
+                            <th class="p-4 accent-text">Дата Увольнения</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Сюда добавляются ряды -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- НАСТРОЙКИ -->
+        <div id="settingsSection" class="hidden custom-card p-8">
+            <h2 class="text-2xl font-bold mb-6">Настройки интерфейса</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm mb-1">Основной цвет акцента</label>
+                        <input type="color" id="accentPicker" class="w-full h-10 p-1" oninput="applySettings()">
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-1">Цвет текста</label>
+                        <input type="color" id="textPicker" class="w-full h-10 p-1" oninput="applySettings()">
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm mb-1">Толщина границ: <span id="bwLabel">1</span>px</label>
+                        <input type="range" id="borderWidth" min="0" max="10" value="1" class="w-full" oninput="applySettings()">
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-1">Ширина интерфейса: <span id="swLabel">1200</span>px</label>
+                        <input type="range" id="siteWidth" min="800" max="1800" value="1200" class="w-full" oninput="applySettings()">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-10 p-4 bg-black/30 rounded-lg">
+                <h3 class="font-bold mb-2">Настройка Telegram Бота</h3>
+                <input type="text" id="botToken" placeholder="Bot Token" class="w-full mb-2">
+                <input type="text" id="myChatId" placeholder="Your Chat ID" class="w-full">
+                <p class="text-[10px] text-gray-500 mt-2">Данные сохраняются только в вашем браузере.</p>
+            </div>
+        </div>
+
+        <!-- ПАНЕЛЬ FOUNDER -->
+        <div id="founderSection" class="hidden custom-card p-8 border-red-500">
+            <h2 class="text-2xl font-bold text-red-500 mb-6 font-mono tracking-widest uppercase">Founder Control Center</h2>
+            <div class="bg-red-500/10 p-6 rounded-xl border border-red-500/30">
+                <h3 class="mb-4 font-bold">Добавить пользователя в систему</h3>
+                <div class="flex gap-2">
+                    <input type="text" id="newUserTag" placeholder="@nickname" class="flex-1">
+                    <button onclick="addUser()" class="bg-red-600 px-6 py-2 rounded-lg font-bold">Выдать доступ</button>
+                </div>
+                <div id="userList" class="mt-6 space-y-2">
+                    <!-- Список пользователей -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- ПЕРЕМЕННЫЕ ОСНОВАТЕЛЯ ---
+        let founderTag = "@akulka9999"; // Сюда впишите свой тег
+        let users = JSON.parse(localStorage.getItem('allowedUsers')) || [founderTag];
+        let currentUser = "";
+
+        // --- ЛОГИКА ВХОДА ---
+        function login() {
+            let tag = document.getElementById('myTag').value.trim();
+            if (!tag.startsWith('@')) { alert("Тег должен начинаться с @"); return; }
+
+            if (users.includes(tag)) {
+                currentUser = tag;
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('mainContent').classList.remove('hidden');
+                document.getElementById('userStatus').innerText = "Пользователь: " + tag;
+                
+                if (tag === founderTag) {
+                    document.getElementById('founderBtn').classList.remove('hidden');
+                }
+                loadRecords();
+                updateUserList();
+            } else {
+                alert("У вас нет доступа!");
+            }
+        }
+
+        // --- МАТЕМАТИЧЕСКИЙ РАСЧЕТ И ДОБАВЛЕНИЕ ---
+        function createEntry() {
+            let nick = document.getElementById('nick').value;
+            let d = parseInt(document.getElementById('days').value) || 0;
+            let h = parseInt(document.getElementById('hours').value) || 0;
+
+            if (!nick) return alert("Введите ник");
+
+            let now = new Date();
+            let dismissal = new Date(now.getTime() + (d * 86400000) + (h * 3600000));
+
+            let entry = {
+                acceptedBy: currentUser,
+                workerNick: nick,
+                days: d,
+                hours: h,
+                start: now.toLocaleString(),
+                end: dismissal.toLocaleString(),
+                endTimestamp: dismissal.getTime()
+            };
+
+            saveRecord(entry);
+            sendToTelegram(entry);
+            document.getElementById('nick').value = "";
+        }
+
+        // --- TELEGRAM BOT LINK ---
+        function sendToTelegram(data) {
+            const token = document.getElementById('botToken').value;
+            const chat_id = document.getElementById('myChatId').value;
+            
+            if (!token || !chat_id) return;
+
+            const text = `✅ НОВЫЙ СОТРУДНИК\n\nПринял: ${data.acceptedBy}\nРаботник: ${data.workerNick}\nСрок: ${data.days}д. ${data.hours}ч.\nДата увольнения: ${data.end}`;
+            
+            fetch(`https://api.telegram.org/bot${token}/sendMessage?chat_id=${chat_id}&text=${encodeURIComponent(text)}`);
+        }
+
+        // --- НАСТРОЙКИ ИНТЕРФЕЙСА ---
+        function applySettings() {
+            const accent = document.getElementById('accentPicker').value;
+            const text = document.getElementById('textPicker').value;
+            const border = document.getElementById('borderWidth').value;
+            const width = document.getElementById('siteWidth').value;
+
+            document.documentElement.style.setProperty('--accent-color', accent);
+            document.documentElement.style.setProperty('--text-primary', text);
+            document.documentElement.style.setProperty('--border-thickness', border + 'px');
+            document.documentElement.style.setProperty('--container-width', width + 'px');
+
+            document.getElementById('bwLabel').innerText = border;
+            document.getElementById('swLabel').innerText = width;
+
+            localStorage.setItem('ui_settings', JSON.stringify({accent, text, border, width}));
+        }
+
+        // --- УПРАВЛЕНИЕ ВКЛАДКАМИ ---
+        function openTab(tab) {
+            document.getElementById('mainContent').classList.add('hidden');
+            document.getElementById('settingsSection').classList.add('hidden');
+            document.getElementById('founderSection').classList.add('hidden');
+
+            if (tab === 'main') document.getElementById('mainContent').classList.remove('hidden');
+            if (tab === 'settings') document.getElementById('settingsSection').classList.remove('hidden');
+            if (tab === 'founder') document.getElementById('founderSection').classList.remove('hidden');
+        }
+
+        // --- СОХРАНЕНИЕ ДАННЫХ (LOCAL STORAGE) ---
+        function saveRecord(obj) {
+            let records = JSON.parse(localStorage.getItem('staffRecords')) || [];
+            records.unshift(obj);
+            localStorage.setItem('staffRecords', JSON.stringify(records));
+            loadRecords();
+        }
+
+        function loadRecords() {
+            let records = JSON.parse(localStorage.getItem('staffRecords')) || [];
+            let html = "";
+            records.forEach(r => {
+                html += `<tr class="border-b border-gray-700/50 hover:bg-white/5 transition">
+                    <td class="p-4 text-xs text-gray-400">${r.acceptedBy}</td>
+                    <td class="p-4 font-bold text-lg">${r.workerNick}</td>
+                    <td class="p-4">${r.days}д ${r.hours}ч</td>
+                    <td class="p-4 text-xs">${r.start}</td>
+                    <td class="p-4 font-mono font-bold accent-text">${r.end}</td>
+                </tr>`;
+            });
+            document.getElementById('tableBody').innerHTML = html;
+        }
+
+        function addUser() {
+            let tag = document.getElementById('newUserTag').value.trim();
+            if (tag && !users.includes(tag)) {
+                users.push(tag);
+                localStorage.setItem('allowedUsers', JSON.stringify(users));
+                updateUserList();
+                document.getElementById('newUserTag').value = "";
+            }
+        }
+
+        function updateUserList() {
+            let list = document.getElementById('userList');
+            list.innerHTML = "";
+            users.forEach(u => {
+                list.innerHTML += `<div class="bg-black/40 p-2 rounded flex justify-between items-center border border-red-500/20">
+                    <span>${u}</span>
+                    ${u !== founderTag ? `<button onclick="removeUser('${u}')" class="text-red-500 font-bold">УДАЛИТЬ</button>` : `<span class="text-[10px] text-red-700 font-bold uppercase">FOUNDER</span>`}
+                </div>`;
+            });
+        }
+
+        function removeUser(tag) {
+            users = users.filter(u => u !== tag);
+            localStorage.setItem('allowedUsers', JSON.stringify(users));
+            updateUserList();
+        }
+
+        // Инициализация настроек при загрузке
+        window.onload = () => {
+            const saved = JSON.parse(localStorage.getItem('ui_settings'));
+            if (saved) {
+                document.getElementById('accentPicker').value = saved.accent;
+                document.getElementById('textPicker').value = saved.text;
+                document.getElementById('borderWidth').value = saved.border;
+                document.getElementById('siteWidth').value = saved.width;
+                applySettings();
+            }
+        };
+    </script>
+</body>
+</html>
